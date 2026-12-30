@@ -24,9 +24,11 @@ export function isSelectOptionGroup(value: unknown): value is SelectOptionGroup 
 }
 
 export function isSelectOptionGroupNormalized(value: unknown): value is SelectOptionGroupNormalized {
-  return isSelectOptionGroup(value) && value.options.every(option =>
-    isSelectOptionNormalized(option) || isSelectOptionGroupNormalized(option),
-  )
+  if (!isSelectOptionGroup(value)) {
+    return false
+  }
+
+  return value.options.every(option => isSelectOptionNormalized(option) || isSelectOptionGroupNormalized(option))
 }
 
 export function filterOptionGroup(optionGroup: SelectOptionGroupNormalized, term: string | null): SelectOptionGroupNormalized {
@@ -77,7 +79,7 @@ export function normalizeSelectOption(value: SelectOption | SelectOptionGroup): 
     }
   }
 
-  if (value !== null && typeof value === 'object') {
+  if (value && typeof value === 'object') {
     return { ...value, label: value.value?.toLocaleString() ?? '' }
   }
 
