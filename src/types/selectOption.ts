@@ -1,10 +1,10 @@
 export type SelectModelValue = string | number | boolean | null
 export type SelectOption = string | number | boolean | {
-  label: string,
+  label?: string,
   value: SelectModelValue,
   disabled?: boolean,
 }
-export type SelectOptionNormalized = Exclude<SelectOption, string | number | boolean>
+export type SelectOptionNormalized = Exclude<SelectOption, string | number | boolean> & { label: string }
 
 export type SelectOptionGroup = {
   label: string,
@@ -16,7 +16,7 @@ export type SelectOptionGroupNormalized = {
 }
 
 export function isSelectOptionNormalized(value: unknown): value is SelectOptionNormalized {
-  return value !== null && typeof value === 'object' && 'label' in value && 'value' in value
+  return value !== null && typeof value === 'object' && 'label' in value && typeof value.label === 'string' && 'value' in value
 }
 
 export function isSelectOptionGroup(value: unknown): value is SelectOptionGroup {
@@ -24,7 +24,11 @@ export function isSelectOptionGroup(value: unknown): value is SelectOptionGroup 
 }
 
 export function isSelectOptionGroupNormalized(value: unknown): value is SelectOptionGroupNormalized {
-  return isSelectOptionGroup(value) && value.options.every(option => typeof option === 'object')
+  if (!isSelectOptionGroup(value)) {
+    return false
+  }
+
+  return value.options.every(option => isSelectOptionNormalized(option) || isSelectOptionGroupNormalized(option))
 }
 
 export function filterOptionGroup(optionGroup: SelectOptionGroupNormalized, term: string | null): SelectOptionGroupNormalized {
@@ -73,6 +77,10 @@ export function normalizeSelectOption(value: SelectOption | SelectOptionGroup): 
       ...value,
       options: value.options.map(normalizeSelectOption),
     }
+  }
+
+  if (value && typeof value === 'object') {
+    return { ...value, label: value.value?.toLocaleString() ?? '' }
   }
 
   return { label: value ? value.toLocaleString() : '', value }
