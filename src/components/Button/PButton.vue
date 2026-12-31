@@ -3,7 +3,7 @@
     :is="component"
     ref="el"
     :class="button({ variant: computedVariantCompatLayer, size: computedSizeCompatLayer, icon: icon && !$slots.default })"
-    :disabled="disabled || loading"
+    :disabled="isDisabled"
     :aria-selected="selected"
     v-bind="componentProps"
   >
@@ -91,8 +91,10 @@
     el,
   })
 
+  const isDisabled = computed(() => props.disabled || props.loading)
+
   const component = computed(() => {
-    if (props.to) {
+    if (props.to && !isDisabled.value) {
       return isRouteExternal(props.to) ? 'a' : 'router-link'
     }
 
